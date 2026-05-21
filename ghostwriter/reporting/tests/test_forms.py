@@ -19,6 +19,7 @@ from ghostwriter.factories import (
     SeverityFactory,
     UserFactory,
 )
+from ghostwriter.commandcenter.models import ReportConfiguration
 from ghostwriter.modules.model_utils import to_dict
 from ghostwriter.reporting.forms import (
     EvidenceForm,
@@ -255,6 +256,53 @@ class BaseEvidenceFormTests:
 
         form = self.form_data(**evidence, evidence_queryset=None)
         self.assertTrue(form.is_valid())
+
+    def test_caption_required_when_config_enabled(self):
+        config = ReportConfiguration.get_solo()
+        config.require_evidence_captions = True
+        config.save()
+
+        evidence = self.evidence_dict.copy()
+        evidence["friendly_name"] = "Caption Required"
+        evidence["caption"] = ""
+
+        form = self.form_data(**evidence)
+        self.assertFalse(form.is_valid())
+        self.assertIn("caption", form.errors)
+
+    def test_caption_optional_when_config_disabled(self):
+        config = ReportConfiguration.get_solo()
+        config.require_evidence_captions = False
+        config.save()
+
+        evidence = self.evidence_dict.copy()
+        evidence["friendly_name"] = "No Caption Needed"
+        evidence["caption"] = ""
+
+        form = self.form_data(**evidence)
+        self.assertTrue(form.is_valid())
+
+    def test_caption_placeholder_when_required(self):
+        config = ReportConfiguration.get_solo()
+        config.require_evidence_captions = True
+        config.save()
+
+        evidence = self.evidence_dict.copy()
+        evidence["friendly_name"] = "Placeholder Check Required"
+
+        form = self.form_data(**evidence)
+        self.assertEqual(form.fields["caption"].widget.attrs["placeholder"], "Report Caption")
+
+    def test_caption_placeholder_when_optional(self):
+        config = ReportConfiguration.get_solo()
+        config.require_evidence_captions = False
+        config.save()
+
+        evidence = self.evidence_dict.copy()
+        evidence["friendly_name"] = "Placeholder Check Optional"
+
+        form = self.form_data(**evidence)
+        self.assertEqual(form.fields["caption"].widget.attrs["placeholder"], "Report Caption (optional)")
 
 
 class EvidenceFormForFindingTests(BaseEvidenceFormTests, TestCase):

@@ -886,6 +886,7 @@ class ReportConfigurationFactory(factory.django.DjangoModelFactory):
     table_caption_location = "top"
     report_filename = '{{now|format_datetime("Y-m-d_His")}} {{company.name}} - {{client.name}} {{project.project_type}} Report'
     project_filename = '{{now|format_datetime("Y-m-d_His")}} {{company.name}} - {{client.name}} {{project.project_type}} Report'
+    require_evidence_captions = True
     title_case_captions = Faker("boolean")
     title_case_exceptions = str(Faker("csv"))[:255]
     target_delivery_date = Faker("pyint")

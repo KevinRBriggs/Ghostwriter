@@ -242,6 +242,15 @@ class ReportConfiguration(SingletonModel):
         default='{{now|format_datetime("Y-m-d_His")}} {{company.name}} - {{client.name}} {{project.project_type}} Report',
         help_text="Jinja2 template for project filenames. All template variables are available, plus {{now}} and {{company_name}}. The file extension is added to this. Individual templates may override this option.",
     )
+    require_evidence_captions = models.BooleanField(
+        "Require Evidence Captions",
+        default=True,
+        help_text=(
+            "When enabled, users must provide a caption for every piece of evidence. "
+            "When disabled, captions are optional and evidence without a caption is "
+            "embedded without a figure caption line in generated reports."
+        ),
+    )
     title_case_captions = models.BooleanField(
         "Title Case Captions",
         default=True,

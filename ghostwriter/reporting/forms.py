@@ -209,15 +209,18 @@ class EvidenceForm(forms.ModelForm):
         self.is_modal = kwargs.pop("is_modal", None)
         self.evidence_queryset = kwargs.pop("evidence_queryset", None)
         super().__init__(*args, **kwargs)
-        # Caption is optional; when left blank, the figure caption paragraph is
-        # suppressed entirely in DOCX exports (no dangling "Figure N -" line).
-        self.fields["caption"].required = False
-        self.fields["caption"].help_text = (
-            "Optional. A one-line caption shown below the figure in the report. "
-            "Leave blank to embed the image without a figure caption."
-        )
+        report_config = ReportConfiguration.get_solo()
+        if report_config.require_evidence_captions:
+            self.fields["caption"].required = True
+            self.fields["caption"].widget.attrs["placeholder"] = "Report Caption"
+        else:
+            self.fields["caption"].required = False
+            self.fields["caption"].help_text = (
+                "Optional. A one-line caption shown below the figure in the report. "
+                "Leave blank to embed the image without a figure caption."
+            )
+            self.fields["caption"].widget.attrs["placeholder"] = "Report Caption (optional)"
         self.fields["caption"].widget.attrs["autocomplete"] = "off"
-        self.fields["caption"].widget.attrs["placeholder"] = "Report Caption (optional)"
         self.fields["tags"].widget.attrs["placeholder"] = "ATT&CK:T1555, privesc, ..."
         self.fields["friendly_name"].required = True
         self.fields["friendly_name"].widget.attrs["autocomplete"] = "off"
@@ -243,8 +246,17 @@ class EvidenceForm(forms.ModelForm):
         self.helper.form_method = "post"
         self.helper.attrs = {"enctype": "multipart/form-data"}
         self.helper.form_id = "evidence-upload-form"
-        self.helper.layout = Layout(
-            HTML(
+        if report_config.require_evidence_captions:
+            evidence_description = (
+                """
+                <h4 class="icon edit-icon">Evidence Information</h4>
+                <hr>
+                <p>The friendly name is used to reference this evidence in the report and the caption appears below
+                the figures in the generated reports.</p>
+                """
+            )
+        else:
+            evidence_description = (
                 """
                 <h4 class="icon edit-icon">Evidence Information</h4>
                 <hr>
@@ -252,7 +264,9 @@ class EvidenceForm(forms.ModelForm):
                 when provided it appears below the figure in the generated report; when left blank, the image is
                 embedded without a figure caption line.</p>
                 """
-            ),
+            )
+        self.helper.layout = Layout(
+            HTML(evidence_description),
             Row(
                 Column("friendly_name", css_class="form-group col-md-6 mb-0"),
                 Column("tags", css_class="form-group col-md-6 mb-0"),

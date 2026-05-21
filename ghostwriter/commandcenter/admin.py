@@ -57,6 +57,7 @@ class ReportConfigurationAdmin(SingletonModelAdmin):
             "Captions",
             {
                 "fields": (
+                    "require_evidence_captions",
                     "title_case_captions",
                     "title_case_exceptions",
                 )
