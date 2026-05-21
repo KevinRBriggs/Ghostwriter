@@ -580,7 +580,9 @@ class HtmlToDocxWithEvidence(HtmlToDocx):
                 )
                 raise ReportExportTemplateError(error_msg) from err
 
-            if self.global_report_config.figure_caption_location == "top":
+            # Only render the figure caption paragraph when a caption was provided;
+            # an empty caption suppresses the otherwise-dangling "Figure N -" line.
+            if self.global_report_config.figure_caption_location == "top" and evidence["caption"].strip():
                 self._mk_figure_caption(par, evidence["friendly_name"], evidence["caption"])
                 par = self.doc.add_paragraph()
 
@@ -590,12 +592,12 @@ class HtmlToDocxWithEvidence(HtmlToDocx):
             except KeyError:
                 par.alignment = WD_ALIGN_PARAGRAPH.LEFT
 
-            if self.global_report_config.figure_caption_location == "bottom":
+            if self.global_report_config.figure_caption_location == "bottom" and evidence["caption"].strip():
                 par_caption = self.doc.add_paragraph()
                 self._mk_figure_caption(par_caption, evidence["friendly_name"], evidence["caption"])
 
         elif extension in IMAGE_EXTENSIONS:
-            if self.global_report_config.figure_caption_location == "top":
+            if self.global_report_config.figure_caption_location == "top" and evidence["caption"].strip():
                 self._mk_figure_caption(par, evidence["friendly_name"], evidence["caption"])
                 par = self.doc.add_paragraph()
 
@@ -614,7 +616,7 @@ class HtmlToDocxWithEvidence(HtmlToDocx):
                 )
                 raise ReportExportTemplateError(error_msg) from e
 
-            if self.global_report_config.figure_caption_location == "bottom":
+            if self.global_report_config.figure_caption_location == "bottom" and evidence["caption"].strip():
                 par_caption = self.doc.add_paragraph()
                 self._mk_figure_caption(par_caption, evidence["friendly_name"], evidence["caption"])
 
